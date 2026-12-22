@@ -1,0 +1,22 @@
+{
+  "name": "SZM CNC",
+  "short_name": "SZM CNC",
+  "lang": "ru",
+  "start_url": "./Centr.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151b",
+  "theme_color": "#10151b",
+  "icons": [
+    {
+      "src": "icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

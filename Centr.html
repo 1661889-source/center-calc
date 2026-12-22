@@ -1,252 +1,434 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Центр заготовки</title>
+<meta name="theme-color" content="#10151b">
+<title>SZM CNC · Калькулятор фрезеровщика</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon192.png">
 <style>
-:root{
-  --bg:#f3f1ec; --surface:#ffffff; --border:#d8d3c8; --fg:#1c1a16; --fg-dim:#6b6558;
-  --accent:#c4541f; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace; --sans:'Inter',system-ui,sans-serif;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#15140f; --surface:#1e1c16; --border:#38352a; --fg:#eeeae0; --fg-dim:#978f7c; --accent:#e07942; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#15140f; --surface:#1e1c16; --border:#38352a; --fg:#eeeae0; --fg-dim:#978f7c; --accent:#e07942; color-scheme:dark;
-}
 *{box-sizing:border-box}
-html{height:100%}
-body{
-  min-height:100%; background:var(--bg); color:var(--fg); font-family:var(--sans); margin:0;
-  padding-left:max(18px,env(safe-area-inset-left,0px)); padding-right:max(18px,env(safe-area-inset-right,0px));
-  padding-top:max(24px,env(safe-area-inset-top,0px)); padding-bottom:max(24px,env(safe-area-inset-bottom,0px));
-}
-.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-h1{font-size:23px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--fg-dim);font-size:15px;margin:0;line-height:1.4}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
-.refval{
-  flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--fg);
-  font-family:var(--mono);font-size:24px;padding:13px 12px;font-variant-numeric:tabular-nums;font-weight:600;
-}
-.reflbl{font-size:12px;color:var(--fg-dim);font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;flex:0 0 auto}
-.row{display:flex;flex-direction:column;gap:14px}
-.row>div{width:100%}
-label{display:block;font-size:14px;color:var(--fg-dim);margin-bottom:7px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
-input[type=number]{
-  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--fg);
-  font-family:var(--mono);font-size:30px;padding:16px 14px;font-variant-numeric:tabular-nums;
-}
-input:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.inwrap{position:relative}
-.inwrap input{padding-right:104px}
-.clearfield{
-  position:absolute;right:56px;top:50%;transform:translateY(-50%);width:42px;height:42px;
-  border:1px solid var(--border);background:var(--surface);color:var(--fg-dim);border-radius:8px;
-  font-size:23px;line-height:1;cursor:pointer;
-}
-.clearfield:active{transform:translateY(-50%) scale(.92)}
-.refinput{position:relative;flex:1;min-width:0}
-.refinput .refval{width:100%;padding-right:104px}
-.refinput .clearfield{right:56px}
-.pm{
-  position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;
-  border:1px solid var(--border);background:var(--surface);color:var(--fg-dim);border-radius:8px;
-  font-family:var(--mono);font-size:20px;line-height:1;cursor:pointer;
-}
-.pm:active{transform:translateY(-50%) scale(.92)}
-.plus{text-align:center;color:var(--fg-dim);font-family:var(--mono);font-size:20px}
-.result{
-  border:1px solid var(--accent);border-radius:9px;padding:14px 16px;margin-top:16px;
-  font-family:var(--mono);font-size:15px;background:color-mix(in srgb, var(--accent) 10%, var(--bg));
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-}
-.result .lbl{color:var(--fg-dim);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.result b{color:var(--accent);font-size:30px;font-variant-numeric:tabular-nums}
-.btn{
-  border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:9px;
-  padding:14px 16px;font-size:16px;font-family:var(--sans);cursor:pointer;font-weight:600;width:100%;margin-top:14px;
-}
-.btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-dim);margin:0;font-family:var(--mono)}
-.zcard h2{margin-bottom:14px}
-.log{display:flex;flex-direction:column;gap:0;margin-top:10px;max-height:320px;overflow-y:auto}
-.log-row{
-  display:flex;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border);
-  font-family:var(--mono);font-size:15px;
-}
-.log-row:last-child{border-bottom:none}
-.log-row .t{color:var(--fg-dim);flex:0 0 auto;width:52px;font-size:13px}
-.log-row .expr{flex:1;min-width:0;color:var(--fg-dim)}
-.log-row .expr b{color:var(--fg)}
-.empty{color:var(--fg-dim);font-size:14px;padding:10px 0}
-.clearlog{font-size:13px;color:var(--fg-dim);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0}
-.szmlink{display:block;text-align:center;color:var(--fg-dim);font-family:var(--mono);font-size:13px;text-decoration:none;padding:6px 0 2px}
-.szmlink:active{color:var(--accent)}
+:root{color-scheme:dark;--x:#ff8583;--y:#68dfa1;--z:#7abaff;--a:var(--x);--line:#35414f;--dim:#b3bfce;--panel:#1b232d;--gold:#ffba64}
+body{margin:auto;max-width:510px;padding:14px 12px max(24px,env(safe-area-inset-bottom));background:#10151b;color:#f2f6fb;font:15px/1.35 system-ui,sans-serif}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:1px}h1 span,a{color:var(--gold)}h2{font-size:17px}
+small,label,p,footer{color:var(--dim);font-size:13px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;min-width:0;min-height:44px;background:#283341;padding:7px;touch-action:manipulation}
+button,summary{cursor:pointer;font-weight:600}
+button:active{filter:brightness(1.35)}button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],.primary{background:var(--gold);color:#181610;border-color:transparent}
+input,select{background:#10161e;width:100%}
+input.num,b,output{font:600 23px/1.2 Consolas,monospace;font-variant-numeric:tabular-nums}
+input:focus{outline:2px solid var(--a)}
+nav,.grid,.trio,#pad{display:grid;gap:7px;margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+nav,#pad{grid-template-columns:repeat(4,minmax(0,1fr))}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{color:var(--a);font-size:17px}
+nav button.active{background:var(--a);color:#10151b;border-color:transparent}
+section,details{margin-top:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.field{display:grid;grid-template-columns:1fr 46px 46px;gap:6px;margin-top:4px}
+.field button,#pad button{font-size:21px}
+label{display:block;margin-top:10px}
+.result,.readout{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;margin-top:10px;background:#10161e;padding:10px;flex-wrap:wrap}
+.result{border-color:var(--a);color:var(--a)}
+.result b{font-size:clamp(23px,7vw,32px)}
+b,output,.entry{overflow-wrap:anywhere;min-width:0}
+.readout{border-radius:10px}
+.trio button{color:var(--a);padding:7px 2px;background:#10161e}
+.trio b{display:block;font-size:clamp(15px,4.4vw,20px)}
+summary{padding:5px 0}
+.entry{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line;font-variant-numeric:tabular-nums}
+#history{max-height:340px;overflow:auto}
+#diagram{display:block;width:100%;height:100px;margin:12px auto}
+#pad{position:sticky;bottom:0;background:#10151b;padding:7px 0 max(7px,env(safe-area-inset-bottom));z-index:2}
+#pad button{min-height:48px}
+footer{text-align:center;margin:16px 0}
+#toast{position:fixed;top:14px;left:max(12px,calc(50% - 243px));background:#10151b;color:var(--gold);padding:3px 0;display:grid;align-items:center;width:min(calc(100% - 150px),350px);min-height:44px;font-size:14px;pointer-events:none;overflow-wrap:anywhere}
+[hidden],#toast:empty{display:none!important}
+#extra input{margin-top:4px;font-size:19px}
+#extra p,#tools,#extra select{margin-top:10px}
+#answers{max-height:360px;overflow:auto}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div>
-    <h1>Центр заготовки</h1>
-    <p class="sub">Точка 1 и точка 2 с щупа → центр = (1+2)/2.</p>
-  </div>
-
-  <div class="card zcard">
-    <h2>Расчёт Z</h2>
-    <div class="row">
-      <div>
-        <label for="refZ">Длина тестера по Z</label>
-        <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="refZ" class="refval"><button class="clearfield" type="button" data-clear="refZ" title="Очистить" aria-label="Очистить Z">×</button><button class="pm" id="pmRefZ" type="button" aria-label="Сменить знак Z">±</button></div>
-      </div>
-      <div class="plus">−</div>
-      <div>
-        <label for="subtractZ">Вычесть значение</label>
-        <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="subtractZ" class="refval" placeholder="0"><button class="clearfield" type="button" data-clear="subtractZ" title="Очистить" aria-label="Очистить вычитаемое из Z">×</button><button class="pm" id="pmSubtractZ" type="button" aria-label="Сменить знак вычитаемого из Z">±</button></div>
-      </div>
-    </div>
-    <div class="result"><span class="lbl">Результат Z</span><b id="zResult">—</b></div>
-  </div>
-
-  <div class="card">
-    <div class="row">
-      <div><label>точка 1</label>
-        <div class="inwrap"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="p1" placeholder="0"><button class="clearfield" type="button" data-clear="p1" title="Очистить" aria-label="Очистить точку 1">×</button><button class="pm" id="pm1" type="button">±</button></div>
-      </div>
-      <div class="plus">+</div>
-      <div><label>точка 2</label>
-        <div class="inwrap"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="p2" placeholder="0"><button class="clearfield" type="button" data-clear="p2" title="Очистить" aria-label="Очистить точку 2">×</button><button class="pm" id="pm2" type="button">±</button></div>
-      </div>
-    </div>
-    <div class="result"><span class="lbl">центр</span><b id="resval">—</b></div>
-    <button class="btn primary" id="logBtn">Записать в журнал</button>
-  </div>
-
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <h2>Журнал</h2>
-      <button class="clearlog" id="clearLog">очистить</button>
-    </div>
-    <div class="log" id="logList"></div>
-  </div>
-
-  <a href="https://szm.su" class="szmlink">Приведи заказ на szm.su — получи процент</a>
-</div>
-
+<header><h1>SZM <span>CNC</span></h1><button id="undo" disabled>↶ Отменить</button></header>
+<nav id="tabs" aria-label="Расчёт"></nav>
+<section id="main">
+  <div class="bar"><h2 id="heading"></h2><button id="lock" hidden></button></div>
+  <div id="fields"></div>
+  <button class="result" id="copy"><span id="caption"></span><b id="answer"></b><span aria-hidden="true">⧉</span></button>
+  <p id="distance"></p>
+  <div class="grid"><button class="primary" id="save">В журнал</button><button id="clear">Очистить</button></div>
+</section>
+<section id="extra" hidden>
+  <h2>Инструменты</h2>
+  <select id="tools" aria-label="Выберите расчёт"></select>
+  <p id="hint"></p><div id="params"></div><div id="answers" aria-live="polite"></div>
+</section>
+<div class="trio" id="coords"></div>
+<details id="part">
+  <summary>Карта заготовки</summary>
+  <svg id="diagram" viewBox="0 0 300 100" aria-label="Схема центра заготовки">
+    <rect x="45" y="12" width="210" height="76" rx="3" fill="#283341" stroke="#b3bfce"/>
+    <path d="M25 50H275l-6 -4m6 4l-6 4" stroke="var(--x)" fill="none"/>
+    <path d="M150 98V2l-4 6m4 -6l4 6" stroke="var(--y)" fill="none"/>
+    <circle cx="150" cy="50" r="8" stroke="white" fill="none"/>
+    <text x="281" y="55" fill="var(--x)">X</text><text x="161" y="11" fill="var(--y)">Y</text>
+  </svg>
+  <label>Деталь<input id="name" placeholder="Название детали"></label>
+  <div class="grid"><label>Чертёж<input id="drawing" placeholder="Номер"></label><label>Система координат<select id="wcs"></select></label></div>
+  <div class="grid"><button id="record" class="primary">Сохранить карту</button><button id="fresh">Новая заготовка</button></div>
+  <p>Для сохранения нужны X, Y и Z. Новая заготовка сбросит измерения и подписи, сохранив длину тестера.</p>
+</details>
+<details><summary id="count">Журнал</summary><div id="history"></div><button id="erase">Очистить журнал</button></details>
+<details><summary>Настройки и установка</summary>
+  <div class="grid"><button id="keyboard">Клавиатура</button><button id="vibrate">Вибрация</button></div>
+  <button id="awake" style="width:100%;margin:8px 0">Не гасить экран</button>
+  <p id="offline"></p>
+  <p>На Android выберите в меню браузера «Установить приложение» или «На главный экран». На iPhone откройте Safari → «Поделиться» → «На экран Домой».</p>
+  <p>Измерения и журнал хранятся в этом браузере. Нажмите на результат или координату для копирования.</p>
+</details>
+<footer><a href="https://szm.su">Приведи заказ на szm.su — получи процент</a></footer>
+<div id="pad" hidden></div><div id="toast" role="status"></div>
 <script>
-let log = [];
-try {
-  const savedLog = localStorage.getItem('log');
-  if(savedLog) log = JSON.parse(savedLog);
-} catch(e) {}
-function saveLog(){
-  try { localStorage.setItem('log', JSON.stringify(log)); } catch(e) {}
+const $ = id => document.getElementById(id);
+const axes = ['X','Y','Z'];
+const fmt = n => (Math.abs(n)<0.0005?0:n).toFixed(3);
+const number = s => /^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s.trim()) ? Number(s.replace(',','.')) : NaN;
+let timer;
+function notify(msg){
+  $('toast').textContent=msg;
+  clearTimeout(timer);
+  timer=setTimeout(()=>$('toast').textContent='',2300);
 }
-
-const fmt = n => { n = Math.round(n*1000)/1000; return Object.is(n,-0)?0:n; };
-const now = () => {
-  const d = new Date();
-  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function get(key){
+  try{return localStorage.getItem(key)}catch{return null}
+}
+function put(key,value){
+  try{localStorage.setItem(key,value)}catch{notify('Не удалось сохранить данные в браузере')}
+}
+function button(text,action){
+  const b=document.createElement('button');
+  b.textContent=text;
+  b.onclick=action;
+  return b;
+}
+async function copy(text){
+  if(text==='—') return;
+  try{await navigator.clipboard.writeText(text);notify('Скопировано '+text)}
+  catch{prompt('Скопируйте значение',text)}
+}
+function empty(){
+  return {X:['',''],Y:['',''],Z:[get('refZ')??'222.962',''],name:'',drawing:'',wcs:'G54'};
+}
+let state=JSON.parse(get('szm.part')||'null')||empty();
+let log=JSON.parse(get('log')||'[]');
+let axis='X',locked=true,prev=null;
+function remember(){
+  prev={state:JSON.stringify(state),log:log.slice(),axis};
+  $('undo').disabled=false;
+}
+function persist(){
+  put('szm.part',JSON.stringify(state));
+  put('refZ',state.Z[0]);
+}
+function result(key){
+  const [a,b]=state[key].map(number);
+  const r=key==='Z'?a-b:(a+b)/2;
+  return Number.isFinite(r)?fmt(r):'—';
+}
+function refresh(){
+  axes.forEach(k=>$('coord'+k).textContent=result(k));
+  $('record').disabled=axes.some(k=>result(k)==='—');
+  if(axis==='Ещё') return;
+  const r=result(axis);
+  $('answer').textContent=r;
+  $('save').disabled=$('copy').disabled=r==='—';
+  const [a,b]=state[axis].map(number);
+  $('distance').textContent=axis==='Z'?'Длина тестера − введённое значение':
+    r==='—'?'Центр = (точка 1 + точка 2) / 2':'Между касаниями '+fmt(Math.abs(a-b))+' мм';
+}
+let target=null,custom=get('szm.pad')!=='off';
+function hidePad(){
+  target=null;
+  $('pad').hidden=true;
+}
+function numeric(input,change){
+  input.className='num';
+  input.autocomplete='off';
+  input.inputMode=custom?'none':'decimal';
+  input.oninput=change;
+  input.onclick=input.onfocus=()=>{
+    if(!custom||input===target)return;
+    target=input;
+    $('pad').hidden=false;
+    const rect=input.getBoundingClientRect();
+    if(rect.bottom>$('pad').getBoundingClientRect().top || rect.top<0)input.scrollIntoView({block:'start'});
+  };
+}
+function edit(input,value){
+  input.value=value;
+  input.oninput();
+}
+function sign(input){
+  if(input.value)edit(input,input.value.startsWith('-')?input.value.slice(1):'-'+input.value.replace(/^\+/,''));
+}
+for(const key of ['7','8','9','⌫','4','5','6','±','1','2','3','×','0','.','→','✓']){
+  const b=button(key,()=>{
+    const el=target;
+    if(!el)return;
+    if(key==='✓'){el.blur();hidePad();return}
+    if(key==='→'){
+      const list=[...document.querySelectorAll('input.num:not(:disabled)')].filter(e=>e.offsetWidth);
+      list[(list.indexOf(el)+1)%list.length].focus();
+      return;
+    }
+    if(key==='×')return edit(el,'');
+    if(key==='±')return el.value?sign(el):edit(el,'-');
+    let start=el.selectionStart,end=el.selectionEnd;
+    if(key==='⌫' && start===end)start=Math.max(0,start-1);
+    const insert=key==='⌫'?'':key;
+    const value=el.value.slice(0,start)+insert+el.value.slice(end);
+    if(!/^-?\d*([.,]\d*)?$/.test(value))return;
+    edit(el,value);
+    el.setSelectionRange(start+insert.length,start+insert.length);
+  });
+  b.onmousedown=e=>e.preventDefault();
+  if(key==='✓')b.className='primary';
+  b.title=({'×':'Очистить','→':'Следующее поле','✓':'Готово','⌫':'Удалить цифру','±':'Сменить знак'})[key]||key;
+  $('pad').append(b);
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#pad,.num'))hidePad();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePad()});
+function show(k){
+  hidePad();
+  axis=k;
+  locked=true;
+  const extra=k==='Ещё';
+  document.body.style.setProperty('--a',extra?'var(--gold)':'var(--'+k.toLowerCase()+')');
+  for(const tab of $('tabs').children){
+    tab.classList.toggle('active',tab.textContent===k);
+    tab.setAttribute('aria-current',tab.textContent===k?'true':'false');
+  }
+  $('main').hidden=extra;
+  $('extra').hidden=!extra;
+  if(!extra)fields();
+  refresh();
+}
+function fields(){
+  const z=axis==='Z';
+  $('heading').textContent=z?'Расчёт Z':'Центр по '+axis;
+  $('caption').textContent=(z?'Итог Z':'Центр '+axis)+', мм';
+  $('lock').hidden=!z;
+  $('lock').textContent=locked?'🔒 Изменить':'Закрыть замок';
+  $('fields').replaceChildren();
+  state[axis].forEach((value,i)=>{
+    const label=document.createElement('label');
+    label.textContent=(z?['Длина тестера · сохраняется','Вычесть из длины'][i]:'Точка '+(i+1))+', мм';
+    const row=document.createElement('div');
+    row.className='field';
+    const input=document.createElement('input');
+    label.htmlFor=input.id=z?['refZ','subtractZ'][i]:'p'+(i+1);
+    input.value=value;
+    input.placeholder='0';
+    numeric(input,()=>{
+      remember();
+      state[axis][i]=input.value;
+      persist();refresh();
+    });
+    const clear=button('×',()=>{edit(input,'');input.focus()});
+    const pm=button('±',()=>sign(input));
+    clear.ariaLabel='Очистить '+label.textContent;
+    pm.ariaLabel='Сменить знак '+label.textContent;
+    input.disabled=clear.disabled=pm.disabled=z&&!i&&locked;
+    row.append(input,clear,pm);
+    $('fields').append(label,row);
+  });
+}
+$('lock').onclick=()=>{locked=!locked;fields()};
+for(const k of [...axes,'Ещё']){
+  const tab=button(k,()=>show(k));
+  tab.style.setProperty('--a','var(--'+(k==='Ещё'?'gold':k.toLowerCase())+')');
+  $('tabs').append(tab);
+  if(k==='Ещё')continue;
+  const b=button(k,()=>copy(result(k)));
+  b.style.setProperty('--a',tab.style.getPropertyValue('--a'));
+  const v=document.createElement('b');
+  v.id='coord'+k;
+  b.append(v);
+  $('coords').append(b);
+}
+$('copy').onclick=()=>copy(result(axis));
+$('clear').onclick=()=>{
+  remember();
+  state[axis]=axis==='Z'?[state.Z[0],'']:['',''];
+  persist();show(axis);
 };
-
-const p1 = document.getElementById('p1');
-const p2 = document.getElementById('p2');
-const resval = document.getElementById('resval');
-
-function readPair(){
-  if(p1.value === '' || p2.value === '') return null;
-  const a = parseFloat(p1.value);
-  const b = parseFloat(p2.value);
-  if(isNaN(a) || isNaN(b)) return null;
-  return {a, b, c: (a+b)/2};
+function historyList(){
+  $('count').textContent='Журнал · '+log.length;
+  $('history').replaceChildren();
+  for(const item of [...log].reverse()){
+    const row=document.createElement('div');
+    row.className='entry';
+    const time=document.createElement('small');
+    time.textContent=item.t;
+    row.append(time,'\n'+(item.legacy?item.text.replace(/<\/?b>/g,''):item.text));
+    $('history').append(row);
+  }
+  $('erase').disabled=!log.length;
 }
-
-function updateResult(){
-  const r = readPair();
-  resval.textContent = r ? fmt(r.c) : '—';
+for(const entry of log)if(!entry.kind)entry.legacy=true;
+function save(text,kind){
+  remember();
+  log.push({t:new Date().toLocaleString('ru-RU'),text,kind});
+  put('log',JSON.stringify(log));historyList();notify('Записано в журнал');
 }
-p1.addEventListener('input', updateResult);
-p2.addEventListener('input', updateResult);
-
-function toggleSign(el){
-  if(el.value === '') return;
-  el.value = el.value.startsWith('-') ? el.value.slice(1) : '-' + el.value;
-  el.dispatchEvent(new Event('input', {bubbles:true}));
+$('save').onclick=()=>{
+  const [a,b]=state[axis];
+  const expr=axis==='Z'?a+' − ('+b+')':'('+a+' + '+b+') / 2';
+  save(state.wcs+' · '+axis+'   '+expr+' = '+result(axis)+' мм',axis);
+};
+$('erase').onclick=()=>{
+  remember();log=[];put('log','[]');historyList();notify('Журнал очищен. Доступна отмена');
+};
+for(let i=54;i<=59;i++)$('wcs').add(new Option('G'+i));
+function meta(){
+  for(const id of ['name','drawing','wcs']){
+    $(id).value=state[id];
+    $(id).oninput=()=>{remember();state[id]=$(id).value;persist()};
+  }
 }
-document.getElementById('pm1').addEventListener('click', ()=>toggleSign(p1));
-document.getElementById('pm2').addEventListener('click', ()=>toggleSign(p2));
-
-document.querySelectorAll('[data-clear]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const input = document.getElementById(btn.dataset.clear);
-    input.value = '';
-    input.dispatchEvent(new Event('input', {bubbles:true}));
-    input.focus();
+$('record').onclick=()=>{
+  const title=[state.name||'Заготовка',state.drawing&&'Чертёж '+state.drawing,state.wcs].filter(Boolean).join(' · ');
+  save(title+'\n'+axes.map(k=>k+'  '+result(k)+' мм').join('\n'),'part');
+};
+$('fresh').onclick=()=>{remember();const z=state.Z[0];state=empty();state.Z[0]=z;meta();persist();show('X');window.scrollTo(0,0)};
+$('undo').onclick=()=>{
+  const old=prev;
+  state=JSON.parse(old.state);log=old.log;
+  persist();put('log',JSON.stringify(log));
+  meta();show(old.axis);historyList();
+  $('undo').disabled=true;
+};
+const rad=Math.PI/180;
+const tools=[
+  ['Центр окружности','Три точки на одной окружности, координаты в мм.',
+    ['X₁','Y₁','X₂','Y₂','X₃','Y₃'],([x,y,a,b,c,d])=>{
+      a-=x;b-=y;c-=x;d-=y;
+      const det=2*(a*d-b*c);
+      if(!det)return 'Нужны три разные точки вне одной прямой';
+      const u=a*a+b*b,v=c*c+d*d;
+      const dx=(u*d-v*b)/det,dy=(a*v-c*u)/det;
+      return [['Центр X, мм',x+dx],['Центр Y, мм',y+dy],['Радиус, мм',Math.hypot(dx,dy)]];
+    }],
+  ['Отверстия по окружности','Отсчёт от +X против часовой стрелки. По умолчанию центр в нуле.',
+    ['Диаметр, мм','Отверстий','Угол старта, °','Центр X, мм','Центр Y, мм'],([d,n,start,x,y])=>{
+      if(d<=0||!Number.isInteger(n)||n<1||n>1000)return 'Диаметр больше нуля, число отверстий от 1 до 1000';
+      const rows=[];
+      for(let i=0;i<n;i++){
+        const angle=(start+360*i/n)*rad;
+        rows.push([i+1+' · X, мм',x+d/2*Math.cos(angle)],[i+1+' · Y, мм',y+d/2*Math.sin(angle)]);
+      }
+      return rows;
+    },['','','0','0','0']],
+  ['Наклон заготовки','База — расстояние вдоль оси между замерами высоты. Знак показывает направление от точки 1 к точке 2.',
+    ['Высота 1, мм','Высота 2, мм','База, мм'],([a,b,l])=>l>0?
+      [['Перепад, мм',b-a],['Угол, °',Math.atan2(b-a,l)/rad]]:'База должна быть больше нуля'],
+  ['Обороты и подача','Введите скорость резания и подачу на зуб из каталога фрезы.',
+    ['Диаметр, мм','Зубьев','Скорость, м/мин','Подача, мм/зуб'],([d,z,v,f])=>{
+      if(Math.min(d,z,v,f)<=0||!Number.isInteger(z))return 'Введите положительные значения и целое число зубьев';
+      const rpm=1000*v/(Math.PI*d);
+      return [['Обороты, об/мин',rpm],['Подача, мм/мин',rpm*z*f]];
+    }],
+  ['Глубина сверления','Для конической вершины. Задайте глубину цилиндрической части и полный угол при вершине.',
+    ['Диаметр, мм','Глубина, мм','Угол, °'],([d,h,a])=>{
+      if(d<=0||h<0||a<=0||a>=180)return 'Проверьте размеры и угол от 0° до 180° без границ';
+      const tip=d/2/Math.tan(a*rad/2);
+      return [['Высота конуса, мм',tip],['До вершины, мм',h+tip]];
+    }],
+  ['Размер по касаниям','Введите координаты центра щупа на противоположных сторонах по одной оси без компенсации радиуса.',
+    ['Касание 1, мм','Касание 2, мм','Ø щупа, мм',['Снаружи','Изнутри']],([a,b,d,mode])=>{
+      const size=Math.abs(a-b)+(mode?d:-d);
+      return d>=0&&size>0&&a!==b?[['Размер, мм',size]]:'Проверьте касания, диаметр и тип измерения';
+    }],
+  ['Дюймы в миллиметры','1 дюйм = 25,4 мм',['Дюймы'],([x])=>[['Миллиметры',x*25.4]]]
+];
+tools.forEach(t=>$('tools').add(new Option(t[0])));
+function setupTool(){
+  hidePad();
+  const [,hint,labels,calc,defaults=[]]=tools[$('tools').selectedIndex];
+  $('hint').textContent=hint;
+  $('params').className='grid';
+  $('params').replaceChildren();
+  const inputs=labels.map((label,i)=>{
+    const choice=Array.isArray(label);
+    const field=document.createElement(choice?'select':'input');
+    const wrap=document.createElement('label');
+    wrap.textContent=choice?'Касания':label;
+    if(choice){
+      label.forEach(s=>field.add(new Option(s)));
+      field.onchange=calculate;
+    }else{
+      field.value=defaults[i]??'';
+      numeric(field,calculate);
+    }
+    wrap.append(field);$('params').append(wrap);
+    return field;
   });
-});
-
-function commit(){
-  const r = readPair();
-  if(!r){
-    log.push({t: now(), text: `заполни обе точки`});
-    saveLog();
-    renderLog();
-    return;
+  function calculate(){
+    const out=$('answers');
+    out.replaceChildren();
+    const values=inputs.map(el=>el.tagName==='SELECT'?el.selectedIndex:number(el.value));
+    if(!values.every(Number.isFinite))return;
+    const rows=calc(values);
+    if(typeof rows==='string'){out.textContent=rows;return}
+    if(rows.some(([,n])=>!Number.isFinite(n))){out.textContent='Проверьте значения';return}
+    for(const [label,n] of rows){
+      const b=button(label,()=>copy(fmt(n)));
+      b.className='readout';
+      const v=document.createElement('b');
+      v.textContent=fmt(n);b.append(v);out.append(b);
+    }
   }
-  log.push({t: now(), text: `(${fmt(r.a)} + ${fmt(r.b)}) / 2 = <b>${fmt(r.c)}</b>`});
-  saveLog();
-  renderLog();
+  calculate();
 }
-document.getElementById('logBtn').addEventListener('click', commit);
-
-function renderLog(){
-  const logList = document.getElementById('logList');
-  logList.innerHTML = '';
-  if(log.length === 0){
-    logList.innerHTML = '<div class="empty">Журнал пуст</div>';
-    return;
-  }
-  [...log].reverse().forEach(entry => {
-    const el = document.createElement('div');
-    el.className = 'log-row';
-    el.innerHTML = `<span class="t">${entry.t}</span><span class="expr">${entry.text}</span>`;
-    logList.appendChild(el);
-  });
+$('tools').onchange=setupTool;
+function pressed(id,on){$(id).setAttribute('aria-pressed',String(on))}
+pressed('keyboard',custom);
+$('keyboard').textContent='Клавиши SZM';
+$('keyboard').onclick=()=>{
+  custom=!custom;put('szm.pad',custom?'on':'off');pressed('keyboard',custom);
+  document.querySelectorAll('.num').forEach(el=>el.inputMode=custom?'none':'decimal');
+};
+let vibration=get('szm.vib')==='on';
+$('vibrate').disabled=!navigator.vibrate;
+pressed('vibrate',vibration);
+$('vibrate').onclick=()=>{vibration=!vibration;put('szm.vib',vibration?'on':'off');pressed('vibrate',vibration)};
+document.addEventListener('click',e=>{if(vibration&&e.target.closest('button'))navigator.vibrate?.(16)});
+let wake=null,keep=false;
+$('awake').disabled=!navigator.wakeLock;
+async function screenOn(){
+  try{
+    wake=await navigator.wakeLock.request('screen');
+    pressed('awake',true);
+    wake.onrelease=()=>{pressed('awake',false);wake=null;if(!document.hidden)keep=false};
+  }catch{keep=false;notify('Браузер не разрешил удерживать экран')}
 }
-document.getElementById('clearLog').addEventListener('click', ()=>{ log=[]; saveLog(); renderLog(); });
-
-renderLog();
-
-const refZ = document.getElementById('refZ');
-const subtractZ = document.getElementById('subtractZ');
-const zResult = document.getElementById('zResult');
-function updateZResult(){
-  if(refZ.value === '' || subtractZ.value === ''){
-    zResult.textContent = '—';
-    return;
-  }
-  const a = Number(refZ.value);
-  const b = Number(subtractZ.value);
-  zResult.textContent = Number.isFinite(a) && Number.isFinite(b) ? fmt(a-b) : '—';
+$('awake').onclick=async()=>{
+  keep=!keep;
+  if(keep)await screenOn();else await wake?.release();
+};
+document.addEventListener('visibilitychange',()=>{if(keep&&!document.hidden&&!wake)screenOn()});
+$('offline').textContent='Для установки откройте приложение по HTTPS.';
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
+    .then(()=>$('offline').textContent='Приложение готово к работе без интернета.')
+    .catch(()=>$('offline').textContent='Офлайн-режим недоступен. Обновите страницу при подключении к сети.');
 }
-subtractZ.addEventListener('input', updateZResult);
-document.getElementById('pmRefZ').addEventListener('click', ()=>toggleSign(refZ));
-document.getElementById('pmSubtractZ').addEventListener('click', ()=>toggleSign(subtractZ));
-try {
-  const saved = localStorage.getItem('refZ');
-  refZ.value = saved !== null ? saved : '222.962';
-} catch(e) {
-  refZ.value = '222.962';
-}
-refZ.addEventListener('input', () => {
-  try { localStorage.setItem('refZ', refZ.value); } catch(e) {}
-  updateZResult();
-});
-updateZResult();
+meta();historyList();setupTool();show('X');
 </script>
 </body>
 </html>
