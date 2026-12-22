@@ -55,8 +55,8 @@ input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 }
 .clearfield:active{transform:translateY(-50%) scale(.92)}
 .refinput{position:relative;flex:1;min-width:0}
-.refinput .refval{width:100%;padding-right:58px}
-.refinput .clearfield{right:7px}
+.refinput .refval{width:100%;padding-right:104px}
+.refinput .clearfield{right:56px}
 .pm{
   position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;
   border:1px solid var(--border);background:var(--surface);color:var(--fg-dim);border-radius:8px;
@@ -102,12 +102,12 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-d
 
   <div class="card refcard">
     <span class="axis-letter">Z</span>
-    <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="refZ" class="refval"><button class="clearfield" type="button" data-clear="refZ" title="Очистить" aria-label="Очистить Z">×</button></div>
+    <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="refZ" class="refval"><button class="clearfield" type="button" data-clear="refZ" title="Очистить" aria-label="Очистить Z">×</button><button class="pm" id="pmRefZ" type="button" aria-label="Сменить знак Z">±</button></div>
   </div>
 
   <div class="card">
     <label for="subtractZ">Вычесть из Z</label>
-    <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="subtractZ" class="refval" placeholder="0"><button class="clearfield" type="button" data-clear="subtractZ" title="Очистить" aria-label="Очистить вычитаемое из Z">×</button></div>
+    <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="subtractZ" class="refval" placeholder="0"><button class="clearfield" type="button" data-clear="subtractZ" title="Очистить" aria-label="Очистить вычитаемое из Z">×</button><button class="pm" id="pmSubtractZ" type="button" aria-label="Сменить знак вычитаемого из Z">±</button></div>
     <div class="result"><span class="lbl">Z − значение</span><b id="zResult">—</b></div>
   </div>
 
@@ -174,7 +174,7 @@ p2.addEventListener('input', updateResult);
 function toggleSign(el){
   if(el.value === '') return;
   el.value = el.value.startsWith('-') ? el.value.slice(1) : '-' + el.value;
-  updateResult();
+  el.dispatchEvent(new Event('input', {bubbles:true}));
 }
 document.getElementById('pm1').addEventListener('click', ()=>toggleSign(p1));
 document.getElementById('pm2').addEventListener('click', ()=>toggleSign(p2));
@@ -233,6 +233,8 @@ function updateZResult(){
   zResult.textContent = Number.isFinite(a) && Number.isFinite(b) ? fmt(a-b) : '—';
 }
 subtractZ.addEventListener('input', updateZResult);
+document.getElementById('pmRefZ').addEventListener('click', ()=>toggleSign(refZ));
+document.getElementById('pmSubtractZ').addEventListener('click', ()=>toggleSign(subtractZ));
 try {
   const saved = localStorage.getItem('refZ');
   refZ.value = saved !== null ? saved : '222.962';
