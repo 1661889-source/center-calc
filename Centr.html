@@ -46,6 +46,11 @@ summary{padding:5px 0}
 footer{text-align:center;margin:16px 0}
 #toast{position:fixed;top:14px;left:max(12px,calc(50% - 243px));background:#10151b;color:var(--gold);padding:3px 0;display:grid;align-items:center;width:min(calc(100% - 150px),350px);min-height:44px;font-size:14px;pointer-events:none;overflow-wrap:anywhere}
 [hidden],#toast:empty{display:none!important}
+#sketch{display:block;width:100%;height:108px;margin-top:10px;background:#10161e;border-radius:10px;stroke:var(--z);stroke-width:1.6;fill:none;stroke-linejoin:round}
+#sketch text{fill:#eef3fb;stroke:none;text-anchor:middle;font:13px system-ui,sans-serif}
+#sketch .guide{stroke:#8293a8;stroke-dasharray:4 4;stroke-width:1}
+#sketch .dim{stroke:var(--gold)}
+#sketch .mark{stroke:none;fill:var(--gold)}
 #extra input{margin-top:4px;font-size:19px}
 #extra p,#tools,#extra select{margin-top:10px}
 #answers{max-height:360px;overflow:auto}
@@ -64,6 +69,7 @@ footer{text-align:center;margin:16px 0}
 <section id="extra" hidden>
   <h2>Инструменты</h2>
   <select id="tools" aria-label="Выберите расчёт"></select>
+  <svg id="sketch" role="img" viewBox="0 0 280 104"></svg>
   <p id="hint"></p><div id="params"></div><div id="answers" aria-live="polite"></div>
 </section>
 <div class="trio" id="coords"></div>
@@ -357,9 +363,65 @@ const tools=[
   ['Дюймы в миллиметры','1 дюйм = 25,4 мм',['Дюймы'],([x])=>[['Миллиметры',x*25.4]]]
 ];
 tools.forEach(t=>$('tools').add(new Option(t[0])));
+function sketch(index,inside=false){
+  const svg=$('sketch');
+  const label=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`;
+  const dot=(x,y,r=4)=>`<circle class="mark" cx="${x}" cy="${y}" r="${r}"/>`;
+  const dim=(x,y,to)=>`<path class="dim" d="M${x} ${y}H${to}m-5 -3l5 3 -5 3M${x+5} ${y-3}l-5 3 5 3"/>`;
+  let drawing;
+  switch(index){
+    case 0:
+      drawing='<circle cx="140" cy="52" r="41"/><path class="guide" d="M88 52H192M140 4V100"/>'+
+        '<path class="dim" d="M140 52L173 28M134 52h12m-6 -6v12"/>'+
+        dot(99,52)+dot(173,28)+dot(140,93)+label(71,56,'X₁ Y₁')+label(201,29,'X₂ Y₂')+
+        label(170,97,'X₃ Y₃')+label(151,35,'R')+label(140,72,'Центр');
+      break;
+    case 1:
+      drawing='<circle class="guide" cx="117" cy="51" r="37"/><path class="guide" d="M73 51H209M117 7V95"/>'+
+        '<path class="dim" d="M117 51L149 32L182 13M171 51A54 54 0 0 0 164 24l-1 6m1 -6l6 2"/>'+
+        '<path d="M80 51V96M154 51V96"/>'+dim(80,92,154)+label(65,96,'Ø')+
+        label(226,55,'+X')+label(222,20,'Угол старта')+label(145,21,'1')+label(117,67,'Центр');
+      for(let i=0;i<6;i++){
+        const a=(30+60*i)*rad;
+        drawing+=dot(117+37*Math.cos(a),51-37*Math.sin(a),5);
+      }
+      break;
+    case 2:
+      drawing='<path d="M58 50L222 14V74H58Z"/><path class="guide" d="M58 50H222M58 74V98M222 74V98"/>'+
+        '<path class="dim" d="M117 50Q117 43 115 38M58 50V74M222 14V74"/>'+
+        dot(58,50)+dot(222,14)+label(35,42,'1')+label(238,18,'2')+label(32,66,'H₁')+
+        label(243,48,'H₂')+label(134,46,'α')+dim(58,92,222)+label(140,88,'База');
+      break;
+    case 3:
+      drawing='<path d="M90 10H130V76H90ZM90 42H130M90 60L108 42M90 76L124 42M106 76L130 52M122 76L130 68"/>'+
+        '<path class="dim" d="M144 23A36 10 0 1 1 76 23l-1 7m1 -7l6 5M158 65H245l-8 -5m8 5l-8 5"/>'+
+        label(207,26,'Обороты')+label(201,56,'Подача')+dim(90,90,130)+label(74,94,'Ø');
+      break;
+    case 4:
+      drawing='<path d="M45 25H100V66L140 92L180 66V25H235"/><path class="guide" d="M140 24V98M49 66H180M140 92H231"/>'+
+        '<path class="dim" d="M65 25V66m-4 -37l4 -4 4 4m-8 33l4 4 4 -4M214 25V92m-4 -63l4 -4 4 4m-8 59l4 4 4 -4M121 80Q140 54 159 80"/>'+
+        dim(100,14,180)+label(84,18,'Ø')+label(33,50,'Глубина')+label(247,51,'До')+label(247,65,'вершины')+label(140,61,'Угол');
+      break;
+    case 5:{
+      const x=inside?92:68;
+      drawing=(inside?'<path d="M23 35H80V75H23ZM257 35H200V75H257Z"/>':'<rect x="80" y="35" width="120" height="40"/>')+
+        '<path class="guide" d="M80 75V99M200 75V99"/>'+dim(80,92,200)+label(140,88,'Размер')+
+        '<circle class="dim" cx="'+x+'" cy="55" r="12"/><circle class="dim" cx="'+(280-x)+'" cy="55" r="12"/>'+
+        dot(x,55,2)+dot(280-x,55,2)+label(x,28,'1')+label(280-x,28,'2')+label(140,16,inside?'Изнутри':'Снаружи');
+      break;
+    }
+    case 6:
+      drawing=dim(38,30,242)+label(140,21,'1 дюйм')+label(140,92,'25,4 мм')+'<path d="M38 43H242V74H38Z"/>';
+      for(let i=1;i<16;i++)drawing+='<path d="M'+(38+i*12.75)+' 43v'+(i%4?9:19)+'"/>';
+  }
+  svg.innerHTML=drawing;
+  svg.setAttribute('aria-label','Схема · '+tools[index][0]+(index===5?(inside?' изнутри':' снаружи'):''));
+}
 function setupTool(){
   hidePad();
-  const [,hint,labels,calc,defaults=[]]=tools[$('tools').selectedIndex];
+  const index=$('tools').selectedIndex;
+  const [,hint,labels,calc,defaults=[]]=tools[index];
+  sketch(index);
   $('hint').textContent=hint;
   $('params').className='grid';
   $('params').replaceChildren();
@@ -370,7 +432,7 @@ function setupTool(){
     wrap.textContent=choice?'Касания':label;
     if(choice){
       label.forEach(s=>field.add(new Option(s)));
-      field.onchange=calculate;
+      field.onchange=()=>{sketch(index,field.selectedIndex===1);calculate()};
     }else{
       field.value=defaults[i]??'';
       numeric(field,calculate);
