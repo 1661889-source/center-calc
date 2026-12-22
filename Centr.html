@@ -56,10 +56,18 @@ footer a+a{border-top:1px solid var(--line);font-size:15px}
 #extra input{margin-top:4px;font-size:19px}
 #extra p,#tools,#extra select{margin-top:10px}
 #answers{max-height:360px;overflow:auto}
+#sections a{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;min-height:44px}
+@media(max-width:365px){h1{font-size:18px}header button{font-size:13px}}
 </style>
 </head>
 <body>
-<header><h1>SZM <span>CNC</span></h1><button id="undo" disabled>↶ Отменить</button></header>
+<header><h1>SZM <span>CNC</span></h1><button id="menuToggle">☰ Меню</button><button id="undo" disabled>↶ Отменить</button></header>
+<div id="sections" class="grid" hidden>
+  <a href="#tabs">Центр и Z</a><a href="../Regime/">Режимы резания</a>
+  <a href="../Regime/#engineering">Инженерные расчёты</a><a href="../Regime/#library">Мои инструменты</a>
+  <a href="../Regime/#machineProfile">Мои станки</a><a href="../Regime/#journal">Журнал режимов</a>
+  <a href="../Regime/#issues">Диагностика</a><a href="../Regime/#book">Справочник</a>
+</div>
 <nav id="tabs" aria-label="Расчёт"></nav>
 <section id="main">
   <div class="bar"><h2 id="heading"></h2><button id="lock" hidden></button></div>
@@ -496,7 +504,9 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
     .then(()=>$('offline').textContent='Приложение готово к работе без интернета.')
     .catch(()=>$('offline').textContent='Офлайн-режим недоступен. Обновите страницу при подключении к сети.');
 }
-meta();historyList();setupTool();show('X');
+$('menuToggle').onclick=()=>$('sections').hidden=!$('sections').hidden;
+meta();historyList();setupTool();show(location.hash==='#tools'?'Ещё':'X');
+window.addEventListener('hashchange',()=>{if(location.hash==='#tools')show('Ещё')});
 </script>
 </body>
 </html>
