@@ -106,6 +106,12 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-d
   </div>
 
   <div class="card">
+    <label for="subtractZ">Вычесть из Z</label>
+    <div class="refinput"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="subtractZ" class="refval" placeholder="0"><button class="clearfield" type="button" data-clear="subtractZ" title="Очистить" aria-label="Очистить вычитаемое из Z">×</button></div>
+    <div class="result"><span class="lbl">Z − значение</span><b id="zResult">—</b></div>
+  </div>
+
+  <div class="card">
     <div class="row">
       <div><label>точка 1</label>
         <div class="inwrap"><input type="number" inputmode="decimal" step="any" autocomplete="off" autocorrect="off" spellcheck="false" id="p1" placeholder="0"><button class="clearfield" type="button" data-clear="p1" title="Очистить" aria-label="Очистить точку 1">×</button><button class="pm" id="pm1" type="button">±</button></div>
@@ -215,6 +221,18 @@ document.getElementById('clearLog').addEventListener('click', ()=>{ log=[]; save
 renderLog();
 
 const refZ = document.getElementById('refZ');
+const subtractZ = document.getElementById('subtractZ');
+const zResult = document.getElementById('zResult');
+function updateZResult(){
+  if(refZ.value === '' || subtractZ.value === ''){
+    zResult.textContent = '—';
+    return;
+  }
+  const a = Number(refZ.value);
+  const b = Number(subtractZ.value);
+  zResult.textContent = Number.isFinite(a) && Number.isFinite(b) ? fmt(a-b) : '—';
+}
+subtractZ.addEventListener('input', updateZResult);
 try {
   const saved = localStorage.getItem('refZ');
   refZ.value = saved !== null ? saved : '222.962';
@@ -223,7 +241,9 @@ try {
 }
 refZ.addEventListener('input', () => {
   try { localStorage.setItem('refZ', refZ.value); } catch(e) {}
+  updateZResult();
 });
+updateZResult();
 </script>
 </body>
 </html>
